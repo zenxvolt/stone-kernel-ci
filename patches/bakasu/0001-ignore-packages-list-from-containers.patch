@@ -1,0 +1,25 @@
+diff --git a/kernel/manager/throne_tracker.c b/kernel/manager/throne_tracker.c
+index d487fc8d..d6cf4c95 100644
+--- a/kernel/manager/throne_tracker.c
++++ b/kernel/manager/throne_tracker.c
+@@ -3,6 +3,7 @@
+ #include <linux/err.h>
+ #include <linux/fs.h>
+ #include <linux/list.h>
++#include <linux/pid_namespace.h>
+ #include <linux/slab.h>
+ #include <linux/bitmap.h>
+ #include <linux/string.h>
+@@ -392,6 +393,12 @@ void ksu_handle_rename(struct dentry *old_dentry, struct dentry *new_dentry)
+         return;
+     }
+ 
++    // Android running in a container has its own packages.list. Its apps are
++    // not ours: using it would drop the manager and prune the allowlist.
++    if (task_active_pid_ns(current) != &init_pid_ns) {
++        return;
++    }
++
+     if (!old_dentry || !new_dentry) {
+         return;
+     }

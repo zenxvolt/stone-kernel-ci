@@ -166,6 +166,9 @@ jobs:
           curl -fsSL "https://raw.githubusercontent.com/Baka-SU/BakaSU/${BAKASU_REF}/kernel/setup.sh" -o "$RUNNER_TEMP/bakasu-setup.sh"
           sh "$RUNNER_TEMP/bakasu-setup.sh" "${BAKASU_REF}"
           ls -l drivers/kernelsu
+          # Waydroid in Droidspaces must not reset the manager and root grants.
+          git -C KernelSU apply --whitespace=nowarn \
+            "$GITHUB_WORKSPACE/ci/patches/bakasu/0001-ignore-packages-list-from-containers.patch"
           git -C KernelSU log -1 --format='BakaSU commit: %h %s'
 
       - name: Configure (dinosaur config + selected fragments)
